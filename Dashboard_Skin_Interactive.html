@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Skin — Youngdo Clinic</title>
+<style>
+:root {
+  --bg: #f5f6fa; --card: #fff; --text: #2d3436; --text2: #636e72;
+  --blue: #0984e3; --green: #00b894; --red: #d63031; --orange: #e17055;
+  --purple: #6c5ce7; --pink: #e84393; --teal: #00cec9; --navy: #2d3436;
+  --border: #dfe6e9; --shadow: 0 2px 8px rgba(0,0,0,0.06);
+  --radius: 12px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+.wrap { max-width: 1400px; margin: 0 auto; padding: 24px 20px; }
+
+/* Header & Filters */
+.header { text-align: center; margin-bottom: 28px; }
+.header h1 { font-size: 26px; font-weight: 700; color: var(--navy); }
+.header .subtitle { font-size: 13px; color: var(--text2); margin-top: 4px; }
+
+.filter-bar { background: var(--card); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); margin-bottom: 24px; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+.filter-group { display: flex; align-items: center; gap: 8px; }
+.filter-group label { font-size: 13px; font-weight: 600; color: var(--text); }
+.filter-group select, .filter-group input { padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; font-family: inherit; }
+.filter-group select:focus, .filter-group input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 2px rgba(9, 132, 227, 0.1); }
+
+/* KPI Cards Row */
+.kpi-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-bottom: 24px; }
+.kpi { background: var(--card); border-radius: var(--radius); padding: 18px 16px; box-shadow: var(--shadow); text-align: center; border-top: 3px solid var(--blue); }
+.kpi.green { border-top-color: var(--green); }
+.kpi.orange { border-top-color: var(--orange); }
+.kpi.purple { border-top-color: var(--purple); }
+.kpi.red { border-top-color: var(--red); }
+.kpi .label { font-size: 11px; color: var(--text2); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+.kpi .val { font-size: 24px; font-weight: 700; }
+.kpi .sub { font-size: 11px; color: var(--text2); margin-top: 4px; }
+.kpi .badge { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 20px; font-weight: 600; margin-top: 4px; }
+.badge-green { background: #e6fff7; color: #00b894; }
+.badge-red { background: #ffe6e6; color: #d63031; }
+.badge-orange { background: #fff3e0; color: #e17055; }
+
+/* Section */
+.section { margin-bottom: 24px; }
+.section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; cursor: pointer; user-select: none; }
+.section-head h2 { font-size: 16px; font-weight: 700; color: var(--navy); display: flex; align-items: center; gap: 8px; }
+.section-head h2 .icon { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+.section-head .toggle { font-size: 12px; color: var(--text2); background: #eee; border: none; padding: 4px 12px; border-radius: 20px; cursor: pointer; transition: .2s; }
+.section-head .toggle:hover { background: #ddd; }
+.collapsible { overflow: hidden; transition: max-height 0.4s ease; }
+
+/* Info grid */
+.info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+.info-box { background: var(--card); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); }
+.info-box h3 { font-size: 13px; font-weight: 700; color: var(--blue); margin-bottom: 10px; }
+.info-row { display: flex; justify-content: space-between; padding: 5px 0; font-size: 13px; border-bottom: 1px solid #f5f5f5; }
+.info-row:last-child { border: none; }
+.info-row .k { color: var(--text2); }
+.info-row .v { font-weight: 600; }
+
+/* Ads comparison cards */
+.ads-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 10px; margin-bottom: 20px; }
+.ads-card { background: var(--card); border-radius: 10px; padding: 14px 10px; box-shadow: var(--shadow); text-align: center; }
+.ads-card .camp { font-size: 11px; font-weight: 700; color: var(--text2); margin-bottom: 8px; }
+.ads-card .amt { font-size: 16px; font-weight: 700; }
+.ads-card .tgt { font-size: 11px; color: var(--text2); margin-top: 2px; }
+.ads-card .diff { font-size: 11px; font-weight: 600; margin-top: 4px; }
+.ads-card .bar { height: 6px; background: #eee; border-radius: 3px; margin-top: 8px; overflow: hidden; }
+.ads-card .bar-inner { height: 100%; border-radius: 3px; }
+
+/* Tables */
+.card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+.table-scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+thead th { background: #f8f9fa; color: var(--text2); font-weight: 600; padding: 10px 8px; text-align: center; border-bottom: 2px solid var(--border); font-size: 11px; text-transform: uppercase; letter-spacing: 0.3px; white-space: nowrap; position: sticky; top: 0; z-index: 1; }
+tbody td { padding: 8px; text-align: right; border-bottom: 1px solid #f5f5f5; }
+tbody td.l { text-align: left; }
+tbody td.c { text-align: center; }
+tbody tr:hover { background: #f8f9ff; }
+.row-total { background: #f0f4ff !important; font-weight: 700; }
+.row-none { background: #fff8f0 !important; }
+.row-forecast { background: #f0fff4 !important; font-weight: 600; }
+.row-walkin { background: #fff0f6 !important; font-weight: 600; }
+.row-sub { background: #fafafa !important; font-weight: 600; border-top: 2px solid var(--border); }
+.row-camp-head { background: #f0f7ff !important; font-weight: 700; }
+.pos { color: var(--green); font-weight: 600; }
+.neg { color: var(--red); font-weight: 600; }
+.warn { color: var(--orange); font-weight: 600; }
+
+.pill { display: inline-block; font-size: 10px; padding: 2px 8px; border-radius: 10px; font-weight: 600; }
+.pill-ok { background: #e6fff7; color: #00b894; }
+.pill-over { background: #ffe6e6; color: #d63031; }
+.pill-warn { background: #fff3e0; color: #e17055; }
+
+/* Charts */
+.chart-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+.chart-box { background: var(--card); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); }
+.chart-box canvas { max-height: 280px; }
+.chart-box h3 { font-size: 13px; font-weight: 600; color: var(--navy); margin-bottom: 10px; }
+
+/* Accordion */
+.acc-item { border: 1px solid var(--border); border-radius: 10px; margin-bottom: 8px; overflow: hidden; }
+.acc-head { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; cursor: pointer; background: #fafbfc; transition: .2s; }
+.acc-head:hover { background: #f0f4ff; }
+.acc-head .acc-title { font-size: 13px; font-weight: 600; }
+.acc-head .acc-val { font-size: 14px; font-weight: 700; color: var(--blue); }
+.acc-head .acc-arrow { transition: transform 0.3s; font-size: 12px; color: var(--text2); }
+.acc-head.open .acc-arrow { transform: rotate(180deg); }
+.acc-body { display: none; padding: 0 16px 12px; }
+.acc-body.show { display: block; }
+
+@media (max-width: 900px) {
+  .kpi-row { grid-template-columns: repeat(3, 1fr); }
+  .ads-grid { grid-template-columns: repeat(4, 1fr); }
+  .chart-row, .info-grid { grid-template-columns: 1fr; }
+  .filter-bar { flex-direction: column; align-items: flex-start; }
+}
+@media (max-width: 600px) {
+  .kpi-row { grid-template-columns: repeat(2, 1fr); }
+  .ads-grid { grid-template-columns: repeat(2, 1fr); }
+}
+.target-col { background: #eaf2f8; }
+@media print { body { background: #fff; } .toggle { display: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="header">
+  <h1>Dashboard Skin — Youngdo Clinic</h1>
+  <div class="subtitle" id="subtitle"></div>
+</div>
+
+<!-- FILTER BAR -->
+<div class="filter-bar">
+  <div class="filter-group">
+    <label for="monthSelect">เลือกเดือน:</label>
+    <select id="monthSelect">
+      <option value="dec2025">ธ.ค. 2025</option>
+      <option value="jan2026">ม.ค. 2026</option>
+      <option value="feb2026">ก.พ. 2026</option>
+      <option value="mar2026" selected>มี.ค. 2026</option>
+    </select>
+  </div>
+  <div class="filter-group" id="dateRangeGroup" style="display:none;">
+    <label for="dateStart">ช่วงวันที่:</label>
+    <input type="date" id="dateStart">
+    <span>—</span>
+    <input type="date" id="dateEnd">
+  </div>
+  <div class="filter-group" id="dateRangePreset">
+    <label>ช่วงวันที่:</label>
+    <select id="rangeSelect">
+      <option value="full" selected>ทั้งเดือน</option>
+    </select>
+  </div>
+</div>
+
+<!-- KPI CARDS -->
+<div class="kpi-row">
+  <div class="kpi">
+    <div class="label" id="kpi1Label">ยอดรวม</div>
+    <div class="val" style="color:var(--blue)" id="kpi1Val">0</div>
+    <div class="sub" id="kpi1Sub"></div>
+  </div>
+  <div class="kpi green">
+    <div class="label" id="kpi2Label">Forecast จบเดือน</div>
+    <div class="val" style="color:var(--green)" id="kpi2Val">0</div>
+    <div class="sub" id="kpi2Sub"></div>
+    <div class="badge" id="kpi2Badge"></div>
+  </div>
+  <div class="kpi orange">
+    <div class="label">ค่าแอดจริงรวม</div>
+    <div class="val" style="color:var(--orange)" id="kpi3Val">0</div>
+    <div class="sub" id="kpi3Sub"></div>
+    <div class="badge badge-orange" id="kpi3Badge"></div>
+  </div>
+  <div class="kpi purple">
+    <div class="label">จำนวนบิลรวม</div>
+    <div class="val" style="color:var(--navy)" id="kpi4Val">0</div>
+    <div class="sub" id="kpi4Sub"></div>
+  </div>
+  <div class="kpi red">
+    <div class="label">เป้ารวม</div>
+    <div class="val" style="color:var(--red)" id="kpi5Val">0</div>
+    <div class="sub" id="kpi5Sub"></div>
+  </div>
+</div>
+
+<!-- ADS BUDGET COMPARISON -->
+<div class="section">
+  <div class="section-head" onclick="toggleSection(this)">
+    <h2><span class="icon" style="background:var(--orange)"></span> เทียบค่า Ads จริง vs เป้า (งบ/เดือน)</h2>
+    <button class="toggle">ซ่อน/แสดง</button>
+  </div>
+  <div class="collapsible" style="max-height:600px;">
+    <div class="ads-grid" id="adsGrid"></div>
+  </div>
+</div>
+
+<!-- CONFIG -->
+<div class="section">
+  <div class="section-head" onclick="toggleSection(this)">
+    <h2><span class="icon" style="background:var(--blue)"></span> ตั้งค่างบประมาณ & แคมเปญ</h2>
+    <button class="toggle">ซ่อน/แสดง</button>
+  </div>
+  <div class="collapsible" style="max-height:2000px;">
+    <div class="info-grid">
+      <div class="info-box">
+        <h3>งบประมาณหลัก</h3>
+        <div class="info-row"><span class="k">งบค่าแอดรวม</span><span class="v" id="infoBudgetTotal">0</span></div>
+        <div class="info-row"><span class="k">%Ads Allocated</span><span class="v">100%</span></div>
+        <div class="info-row"><span class="k">เป้ารวม (Ads only)</span><span class="v" id="infoTargetAds">0</span></div>
+        <div class="info-row"><span class="k">% ค่าแอดรวมเป้า</span><span class="v">7.50%</span></div>
+      </div>
+      <div class="info-box">
+        <h3>สถานะข้อมูล</h3>
+        <div class="info-row"><span class="k">วันข้อมูล</span><span class="v" id="infoDaysData">0 / 0</span></div>
+        <div class="info-row"><span class="k">ประเภทการคำนวณ</span><span class="v" id="infoCalcType">Forecast</span></div>
+        <div class="info-row"><span class="k">ระเบียบ Forecast</span><span class="v" id="infoForecastMethod"></span></div>
+        <div class="info-row"><span class="k">ค่าแอด</span><span class="v warn" id="infoAdsActual">0</span></div>
+      </div>
+    </div>
+    <div class="card"><div class="table-scroll">
+      <table>
+        <thead><tr><th>แคมเปญ</th><th>Optimizer</th><th>%Alloc</th><th>งบ/เดือน</th><th>เป้า</th><th>เป้า %Ads</th><th>Actual %Ads</th></tr></thead>
+        <tbody id="configBody"></tbody>
+      </table>
+    </div></div>
+  </div>
+</div>
+
+<!-- MAIN SUMMARY -->
+<div class="section">
+  <div class="section-head" onclick="toggleSection(this)">
+    <h2><span class="icon" style="background:var(--green)"></span> สรุปยอดขาย (แคมเปญ + Walk-in รวม)</h2>
+    <button class="toggle">ซ่อน/แสดง</button>
+  </div>
+  <div class="collapsible" style="max-height:3000px;">
+    <div class="card"><div class="table-scroll">
+      <table>
+        <thead><tr>
+          <th>แคมเปญ</th><th>รหัส</th><th>บิลเก่า</th><th>บิลใหม่</th>
+          <th>ค่าแอดจริง</th><th>เป้าค่าแอด</th><th>ต้นทุน/บิล</th>
+          <th>อินบ๊อก</th><th>฿/อินบ๊อก</th><th>บิลรวม</th><th>Win Rate</th>
+          <th>ต้นคอร์ส</th><th>เฉลี่ย/บิล</th><th>ต้นคอร์ส%</th>
+          <th>อัพเซล</th><th>อัพ%</th><th>ยอดรวม</th><th>%Ads/ยอด</th>
+          <th style="background:#1a5276;color:#fff">เป้าจากงบ<br>(งบ÷7.5%)</th>
+          <th style="background:#1a5276;color:#fff" id="targetDateHeader">เป้าที่ควรถึง<br>ณ วัน</th>
+          <th style="background:#1a5276;color:#fff">Forecast<br>จบเดือน</th>
+          <th style="background:#1a5276;color:#fff">%เทียบเป้า<br>(งบ)</th>
+          <th style="background:#1a5276;color:#fff">สถานะ</th>
+        </tr></thead>
+        <tbody id="summaryBody"></tbody>
+      </table>
+    </div></div>
+  </div>
+</div>
+
+<!-- CHARTS -->
+<div class="section">
+  <div class="section-head" onclick="toggleSection(this)">
+    <h2><span class="icon" style="background:var(--teal)"></span> กราฟสรุป</h2>
+    <button class="toggle">ซ่อน/แสดง</button>
+  </div>
+  <div class="collapsible" style="max-height:2000px;">
+    <div class="chart-row">
+      <div class="chart-box"><h3>ยอดรวม vs Forecast vs เป้า</h3><canvas id="chartRevenue"></canvas></div>
+      <div class="chart-box"><h3>ค่าแอดจริง vs เป้า vs งบ</h3><canvas id="chartAds"></canvas></div>
+    </div>
+    <div class="chart-row">
+      <div class="chart-box"><h3>Win Rate (%)</h3><canvas id="chartWinRate"></canvas></div>
+      <div class="chart-box"><h3>สัดส่วนยอดรวม</h3><canvas id="chartPie"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- DETAIL -->
+<div class="section">
+  <div class="section-head" onclick="toggleSection(this)">
+    <h2><span class="icon" style="background:var(--blue)"></span> รายละเอียด — มาจากโปรแคมเปญ (ออนไลน์)</h2>
+    <button class="toggle">ซ่อน/แสดง</button>
+  </div>
+  <div class="collapsible" style="max-height:8000px;">
+    <div id="detailAccordion"></div>
+  </div>
+</div>
+
+<!-- WALK-IN -->
+<div class="section">
+  <div class="section-head" onclick="toggleSection(this)">
+    <h2><span class="icon" style="background:var(--pink)"></span> Walk-in มาขายโปรแคมเปญ</h2>
+    <button class="toggle">ซ่อน/แสดง</button>
+  </div>
+  <div class="collapsible" style="max-height:2000px;">
+    <div class="card"><div class="table-scroll">
+      <table>
+        <thead><tr><th>หมวดหัตถการ</th><th>ต้นคอร์ส (มัดจำ+Cost)</th><th>อัพเซล</th><th>ยอดรวม</th></tr></thead>
+        <tbody id="walkinBody"></tbody>
+      </table>
+    </div></div>
+  </div>
+</div>
+
+<!-- NONE CAMPAIGN -->
+<div class="section">
+  <div class="section-head" onclick="toggleSection(this)">
+    <h2><span class="icon" style="background:var(--orange)"></span> None แคมเปญ (Walk-in ไม่เกี่ยวกับแคมเปญ)</h2>
+    <button class="toggle">ซ่อน/แสดง</button>
+  </div>
+  <div class="collapsible" style="max-height:2000px;">
+    <div class="card"><div class="table-scroll">
+      <table>
+        <thead><tr><th>กลุ่ม</th><th>ยอดรวม</th></tr></thead>
+        <tbody id="noneBody"></tbody>
+      </table>
+    </div></div>
+  </div>
+</div>
+
+<!-- REVENUE BY CATEGORY -->
+<div class="section">
+  <div class="section-head" onclick="toggleSection(this)">
+    <h2><span class="icon" style="background:var(--teal)"></span> สรุปยอดตามประเภทหัตถการ</h2>
+    <button class="toggle">ซ่อน/แสดง</button>
+  </div>
+  <div class="collapsible" style="max-height:1500px;">
+    <div class="card"><div class="table-scroll">
+      <table id="revTable">
+        <thead><tr><th>ลำดับ</th><th>ประเภทหัตถการ</th><th>ยอดรวม</th><th>สัดส่วน(%)</th></tr></thead>
+        <tbody id="revTableBody"></tbody>
+      </table>
+    </div></div>
+  </div>
+</div>
+
+<div style="text-align:center; padding:20px; color:var(--text2); font-size:11px;">Dashboard Skin — Youngdo Clinic</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+const f = n => n.toLocaleString('en-US',{maximumFractionDigits:2});
+const fp = n => n.toFixed(2)+'%';
+const colors = ['#0984e3','#00b894','#e17055','#6c5ce7','#d63031','#00cec9','#fd79a8','#fdcb6e'];
+
+// MONTH DATA
+const monthsData = {
+  dec2025: {
+    name: 'ธันวาคม 2025',
+    days: 31,
+    workDays: 26,
+    elapsedDays: 31,
+    elapsedWorkDays: 26,
+    displayDate: '1 - 31 ธันวาคม 2025',
+    noneTotal: 579435,
+    campaigns: [
+      {name:'แคมเปญโบท็อก ฟรีของแถม',code:'Botox 01',opt:'Men',budget:94967,ads:92444,adsTgt:94967,inbox:565,pInbox:164,bills:187,bO:63,bN:124,wr:33.1,course:571254,up:973066,total:1544320},
+      {name:'แคมเปญหน้าเรียว',code:'Botox 02',opt:'Men',budget:87267,ads:84732,adsTgt:87267,inbox:327,pInbox:259,bills:161,bO:38,bN:123,wr:49.24,course:476183,up:1317040,total:1793223},
+      {name:'แคมเปญฟิลเลอร์หน้าเด็ก',code:'Filler 01',opt:'Men',budget:108827,ads:105755,adsTgt:108827,inbox:348,pInbox:304,bills:107,bO:30,bN:77,wr:30.75,course:523660,up:1677121,total:2200781},
+      {name:'แคมเปญวิตามิน',code:'Vitamin',opt:'Big',budget:25667,ads:26538,adsTgt:25667,inbox:173,pInbox:153,bills:48,bO:15,bN:33,wr:27.75,course:93312,up:472611,total:565923},
+      {name:'แคมเปญไดโอด',code:'Diode',opt:'Big',budget:23100,ads:23501,adsTgt:23100,inbox:159,pInbox:148,bills:60,bO:14,bN:46,wr:37.74,course:35560,up:223827,total:259387},
+      {name:'แคมเปญสกินบูตเตอร์',code:'Skinbooster',opt:'Big',budget:15400,ads:15875,adsTgt:15400,inbox:98,pInbox:162,bills:17,bO:5,bN:12,wr:17.35,course:48052,up:550466,total:598518}
+    ],
+    noneItems: [{n:'อัลตร้าฟอร์เมอร์',t:398620},{n:'ฝ้า',t:114250},{n:'ยา',t:34763},{n:'สกินทั่วไป',t:14001},{n:'ฉีดยา ตัดไหมที่อื่น',t:12501},{n:'Hifu',t:2500},{n:'สมาชิก',t:1800},{n:'ร้อยไหม',t:1000}],
+    revByCat: [{n:'Botox',t:2571673},{n:'ฟิลเลอร์',t:2411694},{n:'อัลตร้าฟอร์เมอร์',t:664020},{n:'สกิน Booster',t:644250},{n:'วิตามิน',t:401582},{n:'แฟต',t:296567},{n:'ไดโอด',t:215101},{n:'ฝ้า',t:131450},{n:'ทรีทเมนท์',t:86164},{n:'สมาชิก',t:35800},{n:'ยา',t:35483},{n:'Hifu',t:17500},{n:'สกินทั่วไป',t:16802},{n:'ฉีดยา ตัดไหมที่อื่น',t:12501},{n:'ร้อยไหม',t:1000}],
+    walkinTotal: 2949262,
+    walkinItems: [{n:'ฟิลเลอร์',cs:20300,up:1006372,t:1026672},{n:'Botox',cs:24643,up:940163,t:964806},{n:'สกิน Booster',cs:0,up:378664,t:378664},{n:'วิตามิน',cs:17050,up:251143,t:268193},{n:'ไดโอด',cs:2200,up:141675,t:143875},{n:'แฟต',cs:0,up:91456,t:91456},{n:'ทรีทเมนท์',cs:0,up:59196,t:59196},{n:'อัลตร้าฟอร์เมอร์',cs:0,up:15400,t:15400},{n:'Hifu',cs:0,up:1000,t:1000}],
+    crossSell: [{code:'Botox 01',total:1045134,cats:[{n:'Botox',cs:516184,up:267024,t:783208},{n:'ฟิลเลอร์',cs:20994,up:101397,t:122391},{n:'อัลตร้าฟอร์เมอร์',cs:11996,up:45004,t:57000},{n:'สกิน Booster',cs:3499,up:38097,t:41596},{n:'แฟต',cs:3499,up:19250,t:22749},{n:'สมาชิก',cs:0,up:7900,t:7900},{n:'วิตามิน',cs:0,up:5880,t:5880},{n:'Hifu',cs:87,up:1913,t:2000},{n:'ไดโอด',cs:1000,up:690,t:1690},{n:'ยา',cs:0,up:720,t:720}]},{code:'Botox 02',total:1233347,cats:[{n:'Botox',cs:338550,up:361181,t:699731},{n:'แฟต',cs:70164,up:107986,t:178150},{n:'ฟิลเลอร์',cs:27060,up:129313,t:156373},{n:'อัลตร้าฟอร์เมอร์',cs:21382,up:132018,t:153400},{n:'สกิน Booster',cs:1499,up:10679,t:12178},{n:'Hifu',cs:0,up:12000,t:12000},{n:'สมาชิก',cs:0,up:8600,t:8600},{n:'วิตามิน',cs:2555,up:3480,t:6035},{n:'ฝ้า',cs:3412,up:1488,t:4900},{n:'ทรีทเมนท์',cs:913,up:77,t:990},{n:'ไดโอด',cs:0,up:989,t:989},{n:'สกินทั่วไป',cs:0,up:1,t:1}]},{code:'Diode',total:113912,cats:[{n:'ไดโอด',cs:33360,up:32999,t:66359},{n:'ฟิลเลอร์',cs:0,up:25400,t:25400},{n:'ทรีทเมนท์',cs:0,up:7464,t:7464},{n:'Botox',cs:0,up:5499,t:5499},{n:'แฟต',cs:0,up:3500,t:3500},{n:'สมาชิก',cs:0,up:2400,t:2400},{n:'ฝ้า',cs:0,up:2300,t:2300},{n:'วิตามิน',cs:0,up:990,t:990}]},{code:'Filler 01',total:1172309,cats:[{n:'ฟิลเลอร์',cs:467830,up:560328,t:1028158},{n:'Botox',cs:29319,up:58623,t:87942},{n:'อัลตร้าฟอร์เมอร์',cs:0,up:39600,t:39600},{n:'สกิน Booster',cs:5499,up:3998,t:9497},{n:'สมาชิก',cs:0,up:4400,t:4400},{n:'สกินทั่วไป',cs:0,up:2000,t:2000},{n:'แฟต',cs:712,up:0,t:712}]},{code:'Skinbooster',total:219154,cats:[{n:'สกิน Booster',cs:40156,up:119021,t:159177},{n:'Botox',cs:1499,up:28988,t:30487},{n:'ฟิลเลอร์',cs:4898,up:12902,t:17800},{n:'ฝ้า',cs:1499,up:8501,t:10000},{n:'สมาชิก',cs:0,up:900,t:900},{n:'ไดโอด',cs:0,up:790,t:790}]},{code:'Vitamin',total:221634,cats:[{n:'วิตามิน',cs:69642,up:50842,t:120484},{n:'สกิน Booster',cs:1960,up:41178,t:43138},{n:'ฟิลเลอร์',cs:0,up:34900,t:34900},{n:'ทรีทเมนท์',cs:3960,up:14554,t:18514},{n:'สมาชิก',cs:0,up:3000,t:3000},{n:'ไดโอด',cs:700,up:698,t:1398},{n:'สกินทั่วไป',cs:0,up:200,t:200}]}],
+  },
+  jan2026: {
+    name: 'มกราคม 2026',
+    days: 31,
+    workDays: 27,
+    elapsedDays: 31,
+    elapsedWorkDays: 27,
+    displayDate: '1 - 31 มกราคม 2026',
+    noneTotal: 214115,
+    campaigns: [
+      {name:'แคมเปญโบท็อก ฟรีของแถม',code:'Botox 01',opt:'Big',budget:92500,ads:184650,adsTgt:92500,inbox:618,pInbox:299,bills:94,bO:40,bN:54,wr:15.21,course:364002,up:855749,total:1219751},
+      {name:'แคมเปญหน้าเรียว',code:'Botox 02',opt:'Big',budget:95000,ads:52336,adsTgt:95000,inbox:222,pInbox:236,bills:117,bO:36,bN:81,wr:52.7,course:307181,up:932828,total:1240009},
+      {name:'แคมเปญฟิลเลอร์หน้าเด็ก',code:'Filler 01',opt:'Big',budget:107000,ads:57751,adsTgt:107000,inbox:190,pInbox:304,bills:57,bO:24,bN:33,wr:30.0,course:237862,up:1373037,total:1610899},
+      {name:'แคมเปญวิตามิน',code:'Vitamin',opt:'Jah',budget:25000,ads:25055,adsTgt:25000,inbox:153,pInbox:164,bills:50,bO:17,bN:33,wr:32.68,course:108319,up:405272,total:513591},
+      {name:'แคมเปญไดโอด',code:'Diode',opt:'Jah',budget:20500,ads:20091,adsTgt:20500,inbox:122,pInbox:165,bills:48,bO:12,bN:36,wr:39.34,course:39481,up:135453,total:174934},
+      {name:'แคมเปญสกินบูตเตอร์',code:'Skinbooster',opt:'Jah',budget:20000,ads:19701,adsTgt:20000,inbox:100,pInbox:197,bills:12,bO:4,bN:8,wr:12.0,course:30893,up:450043,total:480936},
+      {name:'แคมเปญเครื่องยกกระชับ',code:'LIFT 01',opt:'Jah',budget:15000,ads:14293,adsTgt:15000,inbox:101,pInbox:142,bills:12,bO:5,bN:7,wr:11.88,course:95912,up:439075,total:534987}
+    ],
+    noneItems: [{n:'ฝ้า',t:150500},{n:'ยา',t:25315},{n:'ฉีดยา ตัดไหมที่อื่น',t:22000},{n:'สกินทั่วไป',t:11900},{n:'ร้อยไหม',t:3000},{n:'สมาชิก',t:1400}],
+    revByCat: [{n:'Botox',t:1883241},{n:'ฟิลเลอร์',t:1789637},{n:'อัลตร้าฟอร์เมอร์',t:554020},{n:'สกิน Booster',t:489421},{n:'วิตามิน',t:419524},{n:'แฟต',t:253671},{n:'ฝ้า',t:150500},{n:'ไดโอด',t:149721},{n:'Oligio X',t:135300},{n:'ทรีทเมนท์',t:75997},{n:'ยา',t:25690},{n:'สมาชิก',t:22600},{n:'ฉีดยา ตัดไหมที่อื่น',t:22000},{n:'สกินทั่วไป',t:11900},{n:'Hifu',t:3000},{n:'ร้อยไหม',t:3000}],
+    walkinTotal: 2965680,
+    walkinItems: [{n:'ฟิลเลอร์',cs:2999,up:901575,t:904574},{n:'Botox',cs:10409,up:829216,t:839625},{n:'สกิน Booster',cs:0,up:353927,t:353927},{n:'อัลตร้าฟอร์เมอร์',cs:0,up:302700,t:302700},{n:'วิตามิน',cs:14369,up:265005,t:279374},{n:'แฟต',cs:0,up:89216,t:89216},{n:'ไดโอด',cs:6440,up:82282,t:88722},{n:'ทรีทเมนท์',cs:1490,up:52652,t:54142},{n:'Oligio X',cs:0,up:53400,t:53400}],
+    crossSell: [{code:'Botox 01',total:799584,cats:[{n:'Botox',cs:327907,up:263173,t:591080},{n:'ฟิลเลอร์',cs:12996,up:70201,t:83197},{n:'อัลตร้าฟอร์เมอร์',cs:12899,up:51001,t:63900},{n:'แฟต',cs:6211,up:28251,t:34462},{n:'สกิน Booster',cs:0,up:16899,t:16899},{n:'วิตามิน',cs:990,up:3965,t:4955},{n:'สมาชิก',cs:0,up:4000,t:4000},{n:'ทรีทเมนท์',cs:0,up:990,t:990},{n:'ไดโอด',cs:0,up:101,t:101}]},{code:'Botox 02',total:728935,cats:[{n:'Botox',cs:214667,up:149793,t:364460},{n:'ฟิลเลอร์',cs:17704,up:135980,t:153684},{n:'แฟต',cs:42709,up:65434,t:108143},{n:'อัลตร้าฟอร์เมอร์',cs:15495,up:37305,t:52800},{n:'Oligio X',cs:5998,up:23902,t:29900},{n:'สกิน Booster',cs:3198,up:3200,t:6398},{n:'วิตามิน',cs:0,up:4470,t:4470},{n:'สมาชิก',cs:0,up:4400,t:4400},{n:'Hifu',cs:0,up:3000,t:3000},{n:'ทรีทเมนท์',cs:0,up:1680,t:1680}]},{code:'Diode',total:85712,cats:[{n:'ไดโอด',cs:33041,up:26458,t:59499},{n:'อัลตร้าฟอร์เมอร์',cs:0,up:11900,t:11900},{n:'ทรีทเมนท์',cs:0,up:8714,t:8714},{n:'Botox',cs:0,up:3999,t:3999},{n:'สมาชิก',cs:0,up:1600,t:1600}]},{code:'Filler 01',total:705825,cats:[{n:'ฟิลเลอร์',cs:217867,up:409918,t:627785},{n:'Botox',cs:16996,up:5100,t:22096},{n:'สกิน Booster',cs:0,up:21899,t:21899},{n:'อัลตร้าฟอร์เมอร์',cs:0,up:21420,t:21420},{n:'แฟต',cs:0,up:7000,t:7000},{n:'วิตามิน',cs:0,up:3725,t:3725},{n:'สมาชิก',cs:0,up:1900,t:1900}]},{code:'LIFT 01',total:178287,cats:[{n:'อัลตร้าฟอร์เมอร์',cs:43912,up:57388,t:101300},{n:'Oligio X',cs:52000,up:0,t:52000},{n:'Botox',cs:0,up:24487,t:24487},{n:'สมาชิก',cs:0,up:500,t:500}]},{code:'Skinbooster',total:125734,cats:[{n:'สกิน Booster',cs:29394,up:60904,t:90298},{n:'ฟิลเลอร์',cs:1499,up:18898,t:20397},{n:'แฟต',cs:0,up:7950,t:7950},{n:'Botox',cs:0,up:5499,t:5499},{n:'ทรีทเมนท์',cs:0,up:990,t:990},{n:'สมาชิก',cs:0,up:600,t:600}]},{code:'Vitamin',total:179075,cats:[{n:'วิตามิน',cs:86510,up:40490,t:127000},{n:'Botox',cs:1470,up:30525,t:31995},{n:'ทรีทเมนท์',cs:4480,up:5001,t:9481},{n:'แฟต',cs:0,up:6900,t:6900},{n:'สมาชิก',cs:0,up:2300,t:2300},{n:'ไดโอด',cs:0,up:1399,t:1399}]}],
+  },
+  feb2026: {
+    name: 'กุมภาพันธ์ 2026',
+    days: 28,
+    workDays: 24,
+    elapsedDays: 28,
+    elapsedWorkDays: 24,
+    displayDate: '1 - 28 กุมภาพันธ์ 2026',
+    noneTotal: 188464,
+    campaigns: [
+      {name:'แคมเปญโบท็อก ฟรีของแถม',code:'Botox 01',opt:'Big',budget:106996,ads:107485,adsTgt:106996,inbox:421,pInbox:255,bills:97,bO:45,bN:52,wr:23.04,course:336496,up:977179,total:1313675},
+      {name:'แคมเปญหน้าเรียว',code:'Botox 02',opt:'Big',budget:106996,ads:107503,adsTgt:106996,inbox:442,pInbox:243,bills:94,bO:28,bN:66,wr:21.27,course:248303,up:808391,total:1056694},
+      {name:'แคมเปญฟิลเลอร์หน้าเด็ก',code:'Filler 01',opt:'Big',budget:118498,ads:118642,adsTgt:118498,inbox:401,pInbox:296,bills:75,bO:27,bN:48,wr:18.7,course:277163,up:1417699,total:1694862},
+      {name:'แคมเปญวิตามิน',code:'Vitamin',opt:'Jah',budget:24997,ads:24980,adsTgt:24997,inbox:95,pInbox:263,bills:28,bO:10,bN:18,wr:29.47,course:45605,up:285370,total:330975},
+      {name:'แคมเปญไดโอด',code:'Diode',opt:'Jah',budget:19995,ads:19976,adsTgt:19995,inbox:130,pInbox:154,bills:44,bO:9,bN:35,wr:33.85,course:38305,up:196302,total:234607},
+      {name:'แคมเปญสกินบูตเตอร์',code:'Skinbooster',opt:'Jah',budget:19995,ads:19884,adsTgt:19995,inbox:206,pInbox:97,bills:13,bO:7,bN:6,wr:6.31,course:59180,up:414546,total:473726},
+      {name:'แคมเปญเครื่องยกกระชับ',code:'LIFT 01',opt:'Jah',budget:14356,ads:14901,adsTgt:14356,inbox:87,pInbox:171,bills:3,bO:3,bN:0,wr:3.45,course:111900,up:648073,total:759973}
+    ],
+    noneItems: [{n:'ฝ้า',t:132000},{n:'ยา',t:27764},{n:'ฉีดยา ตัดไหมที่อื่น',t:15500},{n:'สกินทั่วไป',t:12500},{n:'สมาชิก',t:700},{n:'ร้อยไหม',t:-500},{n:'Hifu',t:500}],
+    revByCat: [{n:'ฟิลเลอร์',t:1849575},{n:'Botox',t:1644323},{n:'Oligio X',t:806000},{n:'สกิน Booster',t:464697},{n:'อัลตร้าฟอร์เมอร์',t:347700},{n:'วิตามิน',t:288035},{n:'แฟต',t:198589},{n:'ไดโอด',t:179098},{n:'ฝ้า',t:137400},{n:'ทรีทเมนท์',t:60915},{n:'ยา',t:27844},{n:'สมาชิก',t:20200},{n:'ฉีดยา ตัดไหมที่อื่น',t:15500},{n:'สกินทั่วไป',t:13100},{n:'Hifu',t:500},{n:'ร้อยไหม',t:-500}],
+    walkinTotal: 3059984,
+    walkinItems: [{n:'ฟิลเลอร์',cs:27899,up:985718,t:1013617},{n:'Botox',cs:0,up:743786,t:743786},{n:'Oligio X',cs:0,up:323200,t:323200},{n:'สกิน Booster',cs:0,up:312598,t:312598},{n:'อัลตร้าฟอร์เมอร์',cs:4400,up:215100,t:219500},{n:'วิตามิน',cs:6475,up:209138,t:215613},{n:'ไดโอด',cs:6640,up:99696,t:106336},{n:'แฟต',cs:0,up:89007,t:89007},{n:'ทรีทเมนท์',cs:0,up:36327,t:36327}],
+    crossSell: [{code:'Botox 01',total:672470,cats:[{n:'Botox',cs:319802,up:216611,t:536413},{n:'ฟิลเลอร์',cs:4498,up:55902,t:60400},{n:'อัลตร้าฟอร์เมอร์',cs:10497,up:37503,t:48000},{n:'สกิน Booster',cs:0,up:20489,t:20489},{n:'แฟต',cs:699,up:2290,t:2989},{n:'สมาชิก',cs:0,up:2800,t:2800},{n:'ไดโอด',cs:1000,up:299,t:1299},{n:'ยา',cs:0,up:80,t:80}]},{code:'Botox 02',total:863306,cats:[{n:'Botox',cs:159952,up:124993,t:284945},{n:'Oligio X',cs:9895,up:195505,t:205400},{n:'ฟิลเลอร์',cs:24891,up:172595,t:197486},{n:'แฟต',cs:38870,up:51475,t:90345},{n:'อัลตร้าฟอร์เมอร์',cs:11196,up:57204,t:68400},{n:'สมาชิก',cs:0,up:6100,t:6100},{n:'ทรีทเมนท์',cs:0,up:5500,t:5500},{n:'สกิน Booster',cs:3499,up:1331,t:4830},{n:'สกินทั่วไป',cs:0,up:300,t:300}]},{code:'Diode',total:127271,cats:[{n:'ไดโอด',cs:31665,up:39798,t:71463},{n:'Oligio X',cs:0,up:31000,t:31000},{n:'ทรีทเมนท์',cs:0,up:18108,t:18108},{n:'ฟิลเลอร์',cs:0,up:4900,t:4900},{n:'สมาชิก',cs:0,up:1800,t:1800}]},{code:'Filler 01',total:680145,cats:[{n:'ฟิลเลอร์',cs:234767,up:338405,t:573172},{n:'Botox',cs:7598,up:43086,t:50684},{n:'Oligio X',cs:0,up:33000,t:33000},{n:'แฟต',cs:0,up:6900,t:6900},{n:'ฝ้า',cs:5400,up:0,t:5400},{n:'อัลตร้าฟอร์เมอร์',cs:0,up:4900,t:4900},{n:'วิตามิน',cs:0,up:2490,t:2490},{n:'สมาชิก',cs:0,up:2100,t:2100},{n:'สกิน Booster',cs:1499,up:0,t:1499}]},{code:'LIFT 01',total:217173,cats:[{n:'Oligio X',cs:107500,up:72900,t:180400},{n:'สกิน Booster',cs:0,up:14900,t:14900},{n:'Botox',cs:0,up:10998,t:10998},{n:'อัลตร้าฟอร์เมอร์',cs:0,up:6900,t:6900},{n:'วิตามิน',cs:0,up:3475,t:3475},{n:'สกินทั่วไป',cs:0,up:300,t:300},{n:'สมาชิก',cs:0,up:200,t:200}]},{code:'Skinbooster',total:160628,cats:[{n:'สกิน Booster',cs:56283,up:51099,t:107382},{n:'Oligio X',cs:0,up:33000,t:33000},{n:'Botox',cs:1499,up:8999,t:10498},{n:'แฟต',cs:1398,up:7950,t:9348},{n:'สมาชิก',cs:0,up:400,t:400}]},{code:'Vitamin',total:78535,cats:[{n:'วิตามิน',cs:38640,up:27817,t:66457},{n:'Botox',cs:0,up:6999,t:6999},{n:'สกิน Booster',cs:0,up:2999,t:2999},{n:'สมาชิก',cs:0,up:1100,t:1100},{n:'ทรีทเมนท์',cs:490,up:490,t:980}]}],
+  },
+  mar2026: {
+    name: 'มีนาคม 2026',
+    days: 31,
+    workDays: 27,
+    elapsedDays: 14,
+    elapsedWorkDays: 12,
+    displayDate: '1 - 14 มีนาคม 2026 (พยากรณ์ 27 วันทำงาน)',
+    noneTotal: 45255,
+    campaigns: [
+      {name:'แคมเปญโบท็อก ฟรีของแถม',code:'Botox 01',opt:'Big',budget:110000,ads:51193,adsTgt:110000,inbox:199,pInbox:257,bills:57,bO:27,bN:30,wr:28.64,course:154453,up:578814,total:733267},
+      {name:'แคมเปญหน้าเรียว',code:'Botox 02',opt:'Big',budget:100000,ads:52113,adsTgt:100000,inbox:202,pInbox:258,bills:51,bO:19,bN:32,wr:25.25,course:135459,up:447287,total:582746},
+      {name:'แคมเปญฟิลเลอร์หน้าเด็ก',code:'Filler 01',opt:'Big',budget:155000,ads:79977,adsTgt:155000,inbox:204,pInbox:392,bills:25,bO:9,bN:16,wr:12.25,course:166777,up:500940,total:667717},
+      {name:'แคมเปญวิตามิน',code:'Vitamin',opt:'Jah',budget:25000,ads:12998,adsTgt:25000,inbox:50,pInbox:260,bills:22,bO:8,bN:14,wr:44.0,course:56596,up:195439,total:252035},
+      {name:'แคมเปญไดโอด',code:'Diode',opt:'Jah',budget:20000,ads:10451,adsTgt:20000,inbox:63,pInbox:166,bills:33,bO:12,bN:21,wr:52.38,course:27494,up:94649,total:122143},
+      {name:'แคมเปญสกินบูตเตอร์',code:'Skinbooster',opt:'Jah',budget:20000,ads:10504,adsTgt:20000,inbox:134,pInbox:78,bills:7,bO:1,bN:6,wr:5.22,course:15994,up:187751,total:203745},
+      {name:'แคมเปญเครื่องยกกระชับ',code:'LIFT 01',opt:'Jah',budget:20000,ads:15703,adsTgt:20000,inbox:70,pInbox:224,bills:4,bO:1,bN:3,wr:5.71,course:49399,up:250201,total:299600},
+      {name:'แคมเปญปากกาลดน้ำหนัก',code:'Mounjaro01',opt:'Jah',budget:37500,ads:0,adsTgt:37500,inbox:0,pInbox:0,bills:26,bO:13,bN:13,wr:0,course:32540,up:102526,total:135066}
+    ],
+    noneItems: [{n:'ฝ้า',t:14700},{n:'ยา',t:14355},{n:'ฉีดยา ตัดไหมที่อื่น',t:9500},{n:'สกินทั่วไป',t:6300},{n:'สมาชิก',t:400}],
+    revByCat: [{n:'Botox',t:845660},{n:'ฟิลเลอร์',t:826420},{n:'อัลตร้าฟอร์เมอร์',t:281701},{n:'สกิน Booster',t:226198},{n:'วิตามิน',t:219284},{n:'Oligio X',t:182801},{n:'แฟต',t:133530},{n:'ปากกาลดน้ำหนัก',t:115378},{n:'ไดโอด',t:105808},{n:'ทรีทเมนท์',t:41590},{n:'ฝ้า',t:21550},{n:'ยา',t:14955},{n:'สมาชิก',t:9800},{n:'ฉีดยา ตัดไหมที่อื่น',t:9500},{n:'สกินทั่วไป',t:6400},{n:'Hifu',t:1000}],
+    walkinTotal: 1348405,
+    walkinItems: [{n:'Botox',cs:3499,up:376061,t:379560},{n:'ฟิลเลอร์',cs:24900,up:276640,t:301540},{n:'สกิน Booster',cs:0,up:153332,t:153332},{n:'วิตามิน',cs:6875,up:132671,t:139546},{n:'อัลตร้าฟอร์เมอร์',cs:0,up:118001,t:118001},{n:'Oligio X',cs:3499,up:86401,t:89900},{n:'ไดโอด',cs:2800,up:53416,t:56216},{n:'แฟต',cs:0,up:53546,t:53546},{n:'ปากกาลดน้ำหนัก',cs:0,up:29378,t:29378},{n:'ทรีทเมนท์',cs:0,up:27386,t:27386}],
+    crossSell: [{code:'Botox 01',total:457126,cats:[{n:'Botox',cs:147955,up:107799,t:255754},{n:'ฟิลเลอร์',cs:2999,up:140596,t:143595},{n:'อัลตร้าฟอร์เมอร์',cs:3499,up:42601,t:46100},{n:'สกิน Booster',cs:0,up:5898,t:5898},{n:'วิตามิน',cs:0,up:2490,t:2490},{n:'แฟต',cs:0,up:1790,t:1790},{n:'สมาชิก',cs:0,up:1200,t:1200},{n:'ไดโอด',cs:0,up:299,t:299}]},{code:'Botox 02',total:431020,cats:[{n:'Botox',cs:97563,up:83290,t:180853},{n:'ฟิลเลอร์',cs:8497,up:66298,t:74795},{n:'อัลตร้าฟอร์เมอร์',cs:5610,up:58290,t:63900},{n:'แฟต',cs:16092,up:44302,t:60394},{n:'Oligio X',cs:4198,up:33803,t:38001},{n:'สกิน Booster',cs:0,up:9988,t:9988},{n:'สมาชิก',cs:0,up:2000,t:2000},{n:'ทรีทเมนท์',cs:0,up:690,t:690},{n:'ไดโอด',cs:0,up:399,t:399}]},{code:'Diode',total:65827,cats:[{n:'ไดโอด',cs:24694,up:23700,t:48394},{n:'ทรีทเมนท์',cs:0,up:11334,t:11334},{n:'Botox',cs:0,up:4999,t:4999},{n:'สมาชิก',cs:0,up:1100,t:1100}]},{code:'Filler 01',total:365777,cats:[{n:'ฟิลเลอร์',cs:113981,up:175210,t:289191},{n:'อัลตร้าฟอร์เมอร์',cs:15900,up:6000,t:21900},{n:'Oligio X',cs:3499,up:18001,t:21500},{n:'แฟต',cs:4499,up:9801,t:14300},{n:'Botox',cs:3998,up:3999,t:7997},{n:'สกิน Booster',cs:0,up:7499,t:7499},{n:'วิตามิน',cs:0,up:2490,t:2490},{n:'สมาชิก',cs:0,up:900,t:900}]},{code:'LIFT 01',total:91699,cats:[{n:'Oligio X',cs:22100,up:11300,t:33400},{n:'อัลตร้าฟอร์เมอร์',cs:23800,up:8000,t:31800},{n:'ฟิลเลอร์',cs:0,up:13800,t:13800},{n:'Botox',cs:0,up:8999,t:8999},{n:'แฟต',cs:0,up:3500,t:3500},{n:'สมาชิก',cs:0,up:200,t:200}]},{code:'Mounjaro01',total:105389,cats:[{n:'ปากกาลดน้ำหนัก',cs:32540,up:53460,t:86000},{n:'วิตามิน',cs:0,up:13900,t:13900},{n:'Botox',cs:0,up:3999,t:3999},{n:'สมาชิก',cs:0,up:800,t:800},{n:'ทรีทเมนท์',cs:0,up:690,t:690}]},{code:'Skinbooster',total:41914,cats:[{n:'สกิน Booster',cs:9496,up:20489,t:29985},{n:'ฝ้า',cs:2999,up:3851,t:6850},{n:'Botox',cs:1499,up:2000,t:3499},{n:'Hifu',cs:0,up:1000,t:1000},{n:'สมาชิก',cs:0,up:400,t:400},{n:'สกินทั่วไป',cs:0,up:100,t:100},{n:'ยา',cs:0,up:80,t:80}]},{code:'Vitamin',total:84323,cats:[{n:'วิตามิน',cs:46771,up:14087,t:60858},{n:'สกิน Booster',cs:1470,up:16026,t:17496},{n:'ฟิลเลอร์',cs:490,up:3009,t:3499},{n:'ทรีทเมนท์',cs:990,up:500,t:1490},{n:'ไดโอด',cs:0,up:500,t:500},{n:'สมาชิก',cs:0,up:400,t:400},{n:'ยา',cs:0,up:80,t:80}]}],
+  }
+};
+
+let currentMonth = 'mar2026';
+let currentData = monthsData.mar2026;
+let charts = {};
+
+function toggleSection(el) {
+  const col = el.nextElementSibling;
+  col.style.maxHeight = (col.style.maxHeight && col.style.maxHeight !== '0px') ? '0px' : col.scrollHeight+'px';
+}
+function toggleAcc(el) {
+  el.classList.toggle('open');
+  el.nextElementSibling.classList.toggle('show');
+}
+
+function renderDashboard() {
+  const data = currentData;
+  const campaigns = data.campaigns;
+  const isCompleted = data.elapsedDays >= data.days;
+
+  // Update header
+  document.getElementById('subtitle').textContent = `ข้อมูลอัพเดตถึง ${data.displayDate} · ข้อมูล ${data.elapsedDays}/${data.days} วัน`;
+
+  // Update KPI
+  const totalRev = campaigns.reduce((s,c)=>s+c.total,0) + data.noneTotal;
+  const totalAds = campaigns.reduce((s,c)=>s+c.ads,0);
+  const totalBills = campaigns.reduce((s,c)=>s+c.bills,0);
+  const totalBudget = campaigns.reduce((s,c)=>s+c.budget,0);
+  const targetBudget = totalBudget / 0.075;
+  const forecast = isCompleted ? totalRev : (totalRev / data.elapsedWorkDays * data.workDays);
+  const pctVsTarget = forecast / targetBudget * 100;
+
+  document.getElementById('kpi1Label').textContent = `ยอดรวม ${data.elapsedDays} วัน`;
+  document.getElementById('kpi1Val').textContent = (totalRev/1e6).toFixed(2)+'M';
+  document.getElementById('kpi1Sub').textContent = f(totalRev)+' บาท';
+
+  document.getElementById('kpi2Val').textContent = (forecast/1e6).toFixed(2)+'M';
+  document.getElementById('kpi2Sub').textContent = f(forecast)+' บาท';
+  const badge2 = document.getElementById('kpi2Badge');
+  badge2.className = 'badge ' + (pctVsTarget >= 100 ? 'badge-green' : 'badge-red');
+  badge2.textContent = (pctVsTarget >= 100 ? '+' : '') + pctVsTarget.toFixed(1) + '% ' + (pctVsTarget >= 100 ? 'เกินเป้า' : 'ไม่ถึง') + ' ' + f(targetBudget);
+
+  document.getElementById('kpi3Val').textContent = f(totalAds);
+  document.getElementById('kpi3Sub').textContent = 'งบตั้งไว้ ' + f(totalBudget);
+  document.getElementById('kpi3Badge').textContent = data.elapsedDays + ' วัน / ' + data.days;
+
+  document.getElementById('kpi4Val').textContent = totalBills;
+  document.getElementById('kpi4Sub').textContent = 'เฉลี่ย ' + f(totalRev/totalBills) + ' บาท/บิล';
+
+  document.getElementById('kpi5Val').textContent = f(targetBudget);
+  document.getElementById('kpi5Sub').textContent = f(targetBudget) + ' บาท';
+
+  // Update info boxes
+  document.getElementById('infoBudgetTotal').textContent = f(totalBudget);
+  document.getElementById('infoTargetAds').textContent = f(targetBudget);
+  document.getElementById('infoDaysData').textContent = data.elapsedDays + ' / ' + data.days;
+  document.getElementById('infoCalcType').textContent = isCompleted ? 'Actual' : 'Forecast';
+  document.getElementById('infoForecastMethod').textContent = isCompleted ? '—' : `Total ÷ ${data.elapsedWorkDays} วันทำงาน × ${data.workDays} วันทำงานทั้งเดือน`;
+  document.getElementById('infoAdsActual').textContent = f(totalAds);
+
+  // ADS GRID
+  const g = document.getElementById('adsGrid');
+  g.innerHTML = '';
+  campaigns.forEach(c => {
+    const diff = c.ads - c.adsTgt;
+    const pct = c.adsTgt > 0 ? c.ads/c.adsTgt*100 : 0;
+    const over = diff > 0;
+    const barCol = pct>105?'var(--red)':pct>95?'var(--orange)':'var(--green)';
+    const pillCls = pct>105?'pill-over':pct>95?'pill-warn':'pill-ok';
+    g.innerHTML += `<div class="ads-card">
+      <div class="camp">${c.code}</div>
+      <div class="amt" style="color:${over?'var(--red)':'var(--green)'}">${f(c.ads)}</div>
+      <div class="tgt">เป้า ${f(c.adsTgt)}</div>
+      <div class="diff" style="color:${over?'var(--red)':'var(--green)'}">${over?'+':''}${f(diff)}</div>
+      <div class="pill ${pillCls}">${pct.toFixed(1)}% ของเป้า</div>
+      <div class="bar"><div class="bar-inner" style="width:${Math.min(pct,100)}%;background:${barCol}"></div></div>
+    </div>`;
+  });
+
+  // CONFIG TABLE
+  const configBody = document.getElementById('configBody');
+  configBody.innerHTML = '';
+  campaigns.forEach(c => {
+    const alloc = (c.budget / totalBudget * 100).toFixed(2);
+    const target = c.budget / 0.075;
+    const actualPctAds = c.total > 0 ? (c.ads / c.total * 100).toFixed(2) + '%' : '0%';
+    configBody.innerHTML += `<tr><td class="l">${c.name}</td><td class="c">${c.opt}</td><td>${fp(parseFloat(alloc))}</td><td>${f(c.budget)}</td><td>${f(target)}</td><td>7.50%</td><td>${actualPctAds}</td></tr>`;
+  });
+  configBody.innerHTML += `<tr class="row-total"><td class="l">รวม</td><td></td><td>100%</td><td>${f(totalBudget)}</td><td>${f(targetBudget)}</td><td></td><td></td></tr>`;
+
+  // SUMMARY TABLE
+  const summaryBody = document.getElementById('summaryBody');
+  summaryBody.innerHTML = '';
+  let tAds=0,tBills=0,tRev=0;
+  campaigns.forEach(c => {
+    const costPerBill = c.bills > 0 ? c.ads / c.bills : 0;
+    const adsPct = c.total > 0 ? c.ads/c.total*100 : 0;
+    tAds+=c.ads; tBills+=c.bills; tRev+=c.total;
+
+    const targetBudgetC = c.budget / 0.075;
+    const targetWorkDay = (targetBudgetC / data.workDays) * data.elapsedWorkDays;
+    const forecastC = isCompleted ? c.total : (c.total / data.elapsedWorkDays * data.workDays);
+    const pctVsTargetC = forecastC / targetBudgetC * 100;
+    const statusTxt = pctVsTargetC >= 100 ? '<span class="pill pill-ok">ผ่านเป้า</span>' : '<span class="pill pill-over">ไม่ผ่าน</span>';
+
+    const pInboxStr = c.inbox > 0 ? f(c.pInbox) : '—';
+    const wrStr = c.wr > 0 ? fp(c.wr) : '—';
+    const pInboxVal = c.pInbox;
+    const pInboxClass = c.inbox === 0 ? '' : pInboxVal <= 200 ? 'color:#0a7a2e;font-weight:600' : pInboxVal <= 300 ? 'color:#27ae60' : pInboxVal <= 350 ? 'color:#f39c12;font-weight:600' : 'color:#e74c3c;font-weight:600';
+    const wrVal = c.wr;
+    const wrClass = c.wr === 0 ? '' : wrVal < 10 ? 'color:#e74c3c;font-weight:600' : wrVal <= 20 ? 'color:#f39c12;font-weight:600' : wrVal <= 30 ? 'color:#27ae60;font-weight:600' : 'color:#0a7a2e;font-weight:600';
+
+    summaryBody.innerHTML += `<tr>
+      <td class="l">${c.name}</td><td class="c">${c.code}</td>
+      <td>${c.bO}</td><td>${c.bN}</td>
+      <td>${f(c.ads)}</td><td>${f(c.adsTgt)}</td>
+      <td>${c.bills > 0 ? f(costPerBill) : '—'}</td>
+      <td>${c.inbox}</td><td style="${pInboxClass}">${pInboxStr}</td>
+      <td>${c.bills}</td><td style="${wrClass}">${wrStr}</td>
+      <td>${f(c.course)}</td><td>${f(c.course/c.bills)}</td><td>${fp(c.course/c.total*100)}</td>
+      <td>${f(c.up)}</td><td>${fp(c.up/c.total*100)}</td>
+      <td style="font-weight:600">${f(c.total)}</td><td class="${adsPct<=7.5?'pos':'neg'}">${fp(adsPct)}</td>
+      <td style="background:#eaf2f8">${f(targetBudgetC)}</td>
+      <td style="background:#eaf2f8">${f(targetWorkDay)}<br><small>(${(c.total/targetWorkDay*100).toFixed(0)}%)</small></td>
+      <td style="background:#eaf2f8;font-weight:600">${f(forecastC)}</td>
+      <td style="background:#eaf2f8" class="${pctVsTargetC>=100?'pos':'neg'}">${pctVsTargetC.toFixed(1)}%</td>
+      <td style="background:#eaf2f8">${statusTxt}</td>
+    </tr>`;
+  });
+
+  summaryBody.innerHTML += `<tr class="row-none">
+    <td class="l" colspan="2">ยอดรวม None แคมเปญ</td><td>—</td><td>—</td>
+    <td colspan="3" class="c" style="color:var(--text2)">— ไม่มี Ads —</td>
+    <td></td><td>—</td><td>—</td><td>—</td>
+    <td></td><td>—</td><td>—</td><td></td><td>—</td>
+    <td style="font-weight:600">${f(data.noneTotal)}</td><td>—</td>
+    <td colspan="5" class="c" style="color:var(--text2)">— ไม่มีเป้า —</td>
+  </tr>`;
+
+  const gt = tRev + data.noneTotal;
+  const gtTargetBudget = totalBudget / 0.075;
+  const gtForecast = isCompleted ? gt : (gt / data.elapsedWorkDays * data.workDays);
+  const gtPctVsTarget = gtForecast / gtTargetBudget * 100;
+  const gtAdsPct = tAds / tRev * 100;
+  const gtCostPerBill = tBills > 0 ? tAds / tBills : 0;
+  const gtTargetWorkDay = (gtTargetBudget / data.workDays) * data.elapsedWorkDays;
+
+  summaryBody.innerHTML += `<tr class="row-total">
+    <td class="l" colspan="2">รวมหมด</td><td colspan="2">${tBills}</td>
+    <td>${f(tAds)}</td><td></td><td>${f(gtCostPerBill)}</td><td></td><td></td><td></td><td></td>
+    <td></td><td></td><td></td><td></td><td></td>
+    <td style="font-size:14px">${f(gt)}</td><td class="${gtAdsPct<=7.5?'pos':'neg'}">${fp(gtAdsPct)}</td>
+    <td style="background:#eaf2f8">${f(gtTargetBudget)}</td>
+    <td style="background:#eaf2f8">${f(gtTargetWorkDay)}<br><small>(${(gt/gtTargetWorkDay*100).toFixed(0)}%)</small></td>
+    <td style="background:#eaf2f8;font-weight:700">${f(gtForecast)}</td>
+    <td style="background:#eaf2f8" class="${gtPctVsTarget>=100?'pos':'neg'}">${gtPctVsTarget.toFixed(1)}%</td>
+    <td style="background:#eaf2f8"><span class="pill ${gtAdsPct<=7.5?'pill-ok':'pill-over'}">${gtAdsPct<=7.5?'ผ่านเป้า':'ไม่ผ่าน'}</span></td>
+  </tr>`;
+
+  summaryBody.innerHTML += `<tr class="row-forecast"><td class="l" colspan="2">Forecast รวมทั้งเดือน</td><td colspan="21" style="text-align:left;font-size:14px;color:var(--green)">${f(gtForecast)} บาท (เป้ารวม ${f(gtTargetBudget)} → Forecast ทำได้ ${gtPctVsTarget.toFixed(1)}%)</td></tr>`;
+
+  const wiTotal = data.walkinTotal || 0;
+  summaryBody.innerHTML += `<tr class="row-walkin"><td class="l" colspan="2">ยอดรวม Walk-in ขายโปรแคมเปญ</td><td colspan="21" style="text-align:left;font-size:14px;color:var(--pink);font-weight:600">${wiTotal ? f(wiTotal)+' บาท' : '—'}</td></tr>`;
+
+  const runRate = Math.round(gt / data.elapsedWorkDays);
+  const runRateForecast = runRate * data.workDays;
+  summaryBody.innerHTML += `<tr style="background:#fff8e1"><td class="l" colspan="2">Run Rate (ยอดขายสกินรวม ÷ ${data.elapsedWorkDays} วันทำงาน)</td><td colspan="21" style="text-align:left;font-size:14px;color:var(--orange);font-weight:600">${f(runRate)} บาท/วัน → Forecast ทั้งเดือน (×${data.workDays} วัน) = ${f(runRateForecast)} บาท</td></tr>`;
+
+  // WALK-IN (จัดกลุ่มตาม Category, Bill=0, ต้นคอร์ส=มัดจำ+Cost)
+  const walkinBody = document.getElementById('walkinBody');
+  if(data.walkinItems && data.walkinItems.length > 0) {
+    walkinBody.innerHTML = '';
+    let wiCsTotal=0, wiUpTotal=0, wiTTotal=0;
+    data.walkinItems.forEach((wi,idx) => {
+      wiCsTotal += wi.cs; wiUpTotal += wi.up; wiTTotal += wi.t;
+      const csPct = wi.t > 0 ? (wi.cs/wi.t*100).toFixed(1) : 0;
+      const upPct = wi.t > 0 ? (wi.up/wi.t*100).toFixed(1) : 0;
+      walkinBody.innerHTML += `<tr><td class="l">${wi.n}</td><td class="l">${f(wi.cs)} <small>(${csPct}%)</small></td><td class="l">${f(wi.up)} <small>(${upPct}%)</small></td><td class="l" style="font-weight:600">${f(wi.t)}</td></tr>`;
+    });
+    walkinBody.innerHTML += `<tr class="row-sub"><td class="l">รวม Walk-in</td><td class="l">${f(wiCsTotal)}</td><td class="l">${f(wiUpTotal)}</td><td class="l" style="font-weight:700">${f(data.walkinTotal)}</td></tr>`;
+  } else {
+    walkinBody.innerHTML = `<tr><td class="l" colspan="4" style="text-align:center;padding:16px;color:var(--text2);">ข้อมูล Walk-in ไม่พร้อมใช้งาน</td></tr>`;
+  }
+
+  // NONE ITEMS
+  const noneBody = document.getElementById('noneBody');
+  noneBody.innerHTML = '';
+  let tt=0;
+  data.noneItems.forEach(it => {
+    tt+=it.t;
+    const neg = it.t < 0 ? 'neg' : '';
+    noneBody.innerHTML += `<tr><td class="l">${it.n}</td><td style="font-weight:600" class="${neg}">${f(it.t)}</td></tr>`;
+  });
+  noneBody.innerHTML += `<tr class="row-sub"><td class="l">รวม</td><td style="font-weight:700">${f(tt)}</td></tr>`;
+
+  // REVENUE BY CATEGORY TABLE
+  const revTableBody = document.getElementById('revTableBody');
+  if(revTableBody && data.revByCat) {
+    revTableBody.innerHTML = '';
+    let revTotal = data.revByCat.reduce((s,it)=>s+it.t,0);
+    data.revByCat.forEach((it,idx) => {
+      const pct = revTotal > 0 ? (it.t / revTotal * 100).toFixed(2) : 0;
+      revTableBody.innerHTML += `<tr><td class="c">${idx+1}</td><td class="l">${it.n}</td><td class="l">${f(it.t)}</td><td class="c">${pct}%</td></tr>`;
+    });
+    revTableBody.innerHTML += `<tr class="row-sub"><td colspan="2" class="l">รวม</td><td class="l">${f(revTotal)}</td><td class="c">100%</td></tr>`;
+  }
+
+  // Update target date header
+  document.getElementById('targetDateHeader').innerHTML = `เป้าที่ควรถึง<br>ณ วัน ${data.elapsedDays}`;
+
+  // DETAIL ACCORDION (with cross-sell breakdown by category)
+  const wrap = document.getElementById('detailAccordion');
+  wrap.innerHTML = '';
+  const crossSell = data.crossSell || [];
+  campaigns.forEach(c => {
+    const cs = crossSell.find(x => x.code === c.code);
+    let catRows = '';
+    if(cs && cs.cats) {
+      cs.cats.forEach((cat,i) => {
+        const pct = cs.total > 0 ? (cat.t / cs.total * 100).toFixed(1) : 0;
+        const isMain = i === 0;
+        catRows += `<tr${isMain?' style="background:#f0f7ff"':''}>
+          <td class="l" style="padding-left:16px">${cat.n}</td>
+          <td>${f(cat.cs)}</td><td>${f(cat.up)}</td>
+          <td style="font-weight:${isMain?'700':'400'}">${f(cat.t)}</td>
+          <td class="c"><span class="pill ${pct>=50?'pill-ok':pct>=10?'pill-warn':'pill-over'}" style="font-size:10px">${pct}%</span></td>
+        </tr>`;
+      });
+    }
+    wrap.innerHTML += `<div class="acc-item">
+      <div class="acc-head" onclick="toggleAcc(this)">
+        <span class="acc-title">${c.code} — ${c.name}</span>
+        <span style="display:flex;align-items:center;gap:12px"><span class="acc-val">${f(cs?cs.total:c.total)}</span><span class="acc-arrow">▼</span></span>
+      </div>
+      <div class="acc-body">
+        <p style="font-size:12px;color:var(--text2);margin:4px 0 8px">ลูกค้าออนไลน์ (Bill) มาซื้อหมวดอะไรบ้างที่หน้าร้าน</p>
+        <table><thead><tr><th>หมวดหัตถการ</th><th>ต้นคอร์ส</th><th>อัพเซล</th><th>ยอดรวม</th><th>สัดส่วน</th></tr></thead>
+        <tbody>
+          ${catRows}
+          <tr class="row-sub"><td class="l">รวม ${c.code}</td><td>${f(cs?cs.cats.reduce((s,x)=>s+x.cs,0):c.course)}</td><td>${f(cs?cs.cats.reduce((s,x)=>s+x.up,0):c.up)}</td><td style="font-weight:700">${f(cs?cs.total:c.total)}</td><td></td></tr>
+        </tbody></table>
+      </div>
+    </div>`;
+  });
+  wrap.innerHTML += `<div style="padding:10px 0;font-weight:700;font-size:14px;color:var(--blue)">รวมยอดโปรแคมเปญออนไลน์: ${f(tRev)} บาท</div>`;
+
+  // CHARTS
+  const labels = campaigns.map(c=>c.code);
+  const revenueTgt = campaigns.map(c=>c.budget/0.075);
+  const revenueTgtDay = campaigns.map(c=>(c.budget/0.075)*(data.elapsedDays/data.days));
+
+  if(charts.chartRevenue) charts.chartRevenue.destroy();
+  charts.chartRevenue = new Chart(document.getElementById('chartRevenue'), {
+    type:'bar', data:{ labels, datasets:[
+      {label:'ยอดรวม',data:campaigns.map(c=>c.total),backgroundColor:colors.map(c=>c+'cc'),borderRadius:4},
+      {label:'เป้า ณ วันที่'+data.elapsedDays,data:revenueTgtDay,backgroundColor:'#f39c1244',borderColor:'#f39c12',borderWidth:1,borderRadius:4},
+      {label:'เป้าจบเดือน',data:revenueTgt,backgroundColor:'#dfe6e944',borderColor:'#b2bec3',borderWidth:1,borderRadius:4}
+    ]}, options:{responsive:true,plugins:{legend:{position:'bottom',labels:{boxWidth:12}}},scales:{y:{ticks:{callback:v=>(v/1e6).toFixed(1)+'M'}}}}
+  });
+
+  if(charts.chartAds) charts.chartAds.destroy();
+  charts.chartAds = new Chart(document.getElementById('chartAds'), {
+    type:'bar', data:{ labels, datasets:[
+      {label:'ค่าแอดจริง',data:campaigns.map(c=>c.ads),backgroundColor:'#d6303199',borderRadius:4},
+      {label:'เป้าค่าแอด',data:campaigns.map(c=>c.adsTgt),backgroundColor:'#0984e366',borderRadius:4},
+      {label:'งบ/เดือน',data:campaigns.map(c=>c.budget),backgroundColor:'#00b89444',borderColor:'#00b894',borderWidth:1,borderRadius:4}
+    ]}, options:{responsive:true,plugins:{legend:{position:'bottom',labels:{boxWidth:12}}},scales:{y:{ticks:{callback:v=>f(v)}}}}
+  });
+
+  if(charts.chartWinRate) charts.chartWinRate.destroy();
+  charts.chartWinRate = new Chart(document.getElementById('chartWinRate'), {
+    type:'bar', data:{ labels, datasets:[{label:'Win Rate %',data:campaigns.map(c=>c.wr),backgroundColor:colors.map(c=>c+'99'),borderRadius:4}]
+    }, options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,max:60,ticks:{callback:v=>v+'%'}}}}
+  });
+
+  if(charts.chartPie) charts.chartPie.destroy();
+  charts.chartPie = new Chart(document.getElementById('chartPie'), {
+    type:'doughnut', data:{
+      labels:[...campaigns.map(c=>c.code),'None แคมเปญ'],
+      datasets:[{data:[...campaigns.map(c=>c.total),data.noneTotal],backgroundColor:[...colors,'#b2bec3'],borderWidth:2,borderColor:'#fff'}]
+    }, options:{responsive:true,plugins:{legend:{position:'bottom',labels:{boxWidth:10,font:{size:10}}}}}
+  });
+}
+
+// FILTERS
+document.getElementById('monthSelect').addEventListener('change', (e) => {
+  currentMonth = e.target.value;
+  currentData = monthsData[currentMonth];
+
+  // Update date range UI
+  const isPartial = currentMonth === 'mar2026';
+  document.getElementById('dateRangeGroup').style.display = isPartial ? 'flex' : 'none';
+  document.getElementById('dateRangePreset').style.display = isPartial ? 'flex' : 'none';
+
+  renderDashboard();
+});
+
+// Initial render
+renderDashboard();
+</script>
+</body>
+</html>
